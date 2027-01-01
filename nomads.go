@@ -721,6 +721,7 @@ var threads int
 var Z Zone
 var M Model
 var zulu time.Time
+var autoopen bool
 
 func prettyInt(i int64) string {
 	const (
@@ -1140,9 +1141,12 @@ func fetch() {
 		st, _ := os.Stat(grb2)
 		log.Printf("GRIB %s %s (%d bytes)\n", grb2, prettyInt(st.Size()), st.Size())
 
-		if err := openFile(grb2); err != nil {
-    		       log.Printf("Unable to open file: %v", err)
-}
+		if autoopen {
+		       if err := openFile(grb2); err != nil {
+    		           log.Printf("Unable to open file: %v", err)
+		       }
+		}
+		
 		if !keep && (badGribCount == 0) {
 			// Delete the individual forecasts if this was a complete fetch
 			if verbose {
@@ -1185,6 +1189,7 @@ func args() {
 	flag.IntVar(&threads, "threads", 4, "# of concurrent HTTP connections")
 	flag.StringVar(&zone, "region", "", "Model & Area to fetch")
 	flag.StringVar(&lastHorizon, "horizon", "", "Last forecast to fetch in hours (format NNh)")
+	flag.BoolVar(&autoopen, "autoopen", false, "Automatically open the GRIB")
 	flag.BoolVar(&verbose, "verbose", false, "Verbose")
 	flag.BoolVar(&help, "help", false, "Print usage message")
 	flag.Parse()
