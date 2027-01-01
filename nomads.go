@@ -779,6 +779,11 @@ func fetchUrlWithCurl(url, fn string) (exitCode int) {
 	return (exitCode)
 }
 
+func openFile(path string) error {
+    cmd := exec.Command("open", path)
+    return cmd.Run()
+}
+
 var mu sync.Mutex
 var nextForecast = 0
 var wg sync.WaitGroup
@@ -1134,6 +1139,10 @@ func fetch() {
 		_ = out.Close()
 		st, _ := os.Stat(grb2)
 		log.Printf("GRIB %s %s (%d bytes)\n", grb2, prettyInt(st.Size()), st.Size())
+
+		if err := openFile(grb2); err != nil {
+    		       log.Printf("Unable to open file: %v", err)
+}
 		if !keep && (badGribCount == 0) {
 			// Delete the individual forecasts if this was a complete fetch
 			if verbose {
